@@ -1,0 +1,7 @@
+# Optional: only needed to regenerate screenshots, the ER diagram image
+# and the DOCX/PDF report. Not required to run the application.
+-r requirements.txt
+playwright==1.65.2      # drives the installed Google Chrome for screenshots
+python-docx==1.2.0      # builds the DOCX report
+pywin32==312            # uses Microsoft Word to update the TOC and export PDF
+segno==1.6.6            # QR code on the title page
