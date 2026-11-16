@@ -1,0 +1,33 @@
+mysql> -- GROUP BY, SUM, COUNT and HAVING (05_joins_and_aggregates.sql, J4 and J6)
+--------------
+SELECT l.lab_name, COUNT(e.equipment_id) AS equipment_types, SUM(e.total_quantity) AS total_units,
+       SUM(e.available_quantity) AS available_units,
+       SUM(e.total_quantity - e.available_quantity) AS units_on_loan
+FROM laboratories l LEFT JOIN equipment e ON e.lab_id = l.lab_id
+GROUP BY l.lab_id, l.lab_name ORDER BY total_units DESC
+--------------
+
++------------------------------------+-----------------+-------------+-----------------+---------------+
+| lab_name                           | equipment_types | total_units | available_units | units_on_loan |
++------------------------------------+-----------------+-------------+-----------------+---------------+
+| IoT and Embedded Systems Lab       |               5 |          75 |              68 |             7 |
+| Electronics and Microprocessor Lab |               5 |          44 |              41 |             3 |
+| Basic Electrical Engineering Lab   |               5 |          37 |              33 |             4 |
+| Computer Networks Lab              |               4 |          28 |              26 |             2 |
++------------------------------------+-----------------+-------------+-----------------+---------------+
+4 rows in set (0.00 sec)
+
+--------------
+SELECT s.roll_number, s.student_name, COUNT(*) AS times_borrowed
+FROM borrow_records b INNER JOIN students s ON s.student_id = b.student_id
+GROUP BY s.student_id, s.roll_number, s.student_name
+HAVING COUNT(*) > 1 ORDER BY times_borrowed DESC
+--------------
+
++-------------+--------------+----------------+
+| roll_number | student_name | times_borrowed |
++-------------+--------------+----------------+
+| 23CSE001    | Aarav Sharma |              2 |
+| 24CSE027    | Rohan Verma  |              2 |
++-------------+--------------+----------------+
+2 rows in set (0.00 sec)

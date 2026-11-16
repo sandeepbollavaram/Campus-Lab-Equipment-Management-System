@@ -1,0 +1,31 @@
+mysql> -- INNER JOIN of four tables (05_joins_and_aggregates.sql, J1)
+--------------
+SELECT b.borrow_id, s.student_name, e.equipment_name, l.lab_name, b.quantity, b.borrow_status
+FROM borrow_records b
+INNER JOIN students     s ON s.student_id   = b.student_id
+INNER JOIN equipment    e ON e.equipment_id = b.equipment_id
+INNER JOIN laboratories l ON l.lab_id       = e.lab_id
+ORDER BY b.borrow_id
+--------------
+
++-----------+------------------+---------------------------------+------------------------------------+----------+---------------+
+| borrow_id | student_name     | equipment_name                  | lab_name                           | quantity | borrow_status |
++-----------+------------------+---------------------------------+------------------------------------+----------+---------------+
+|         1 | Aarav Sharma     | Cisco Catalyst 2960 Switch      | Computer Networks Lab              |        2 | Borrowed      |
+|         2 | Rohan Verma      | Arduino Uno R3                  | IoT and Embedded Systems Lab       |        3 | Borrowed      |
+|         3 | Karthik Raghavan | Digital Storage Oscilloscope    | Electronics and Microprocessor Lab |        1 | Borrowed      |
+|         4 | Fatima Khan      | Raspberry Pi 4 Model B          | IoT and Embedded Systems Lab       |        2 | Borrowed      |
+|         5 | Pooja Hegde      | Clamp Meter                     | Basic Electrical Engineering Lab   |        2 | Borrowed      |
+|         6 | Harish Patil     | Clamp Meter                     | Basic Electrical Engineering Lab   |        2 | Borrowed      |
+|         7 | Vikram Singh     | Digital Multimeter              | Electronics and Microprocessor Lab |        2 | Borrowed      |
+|         8 | Rahul Gupta      | ESP32 Development Board         | IoT and Embedded Systems Lab       |        2 | Borrowed      |
+|         9 | Ananya Iyer      | Arduino Uno R3                  | IoT and Embedded Systems Lab       |        2 | Returned      |
+|        10 | Sneha Kulkarni   | RJ45 Crimping Tool              | Computer Networks Lab              |        1 | Returned      |
+|        11 | Divya Menon      | Function Generator              | Electronics and Microprocessor Lab |        1 | Returned      |
+|        12 | Aarav Sharma     | Arduino Uno R3                  | IoT and Embedded Systems Lab       |        1 | Returned      |
+|        13 | Nikhil Das       | Analog Ammeter (0-10 A)         | Basic Electrical Engineering Lab   |        3 | Returned      |
+|        14 | Lakshmi Prasad   | Raspberry Pi 4 Model B          | IoT and Embedded Systems Lab       |        1 | Returned      |
+|        15 | Rohan Verma      | Arduino Uno R3                  | IoT and Embedded Systems Lab       |        2 | Returned      |
+|        16 | Meera Joshi      | 8085 Microprocessor Trainer Kit | Electronics and Microprocessor Lab |        1 | Returned      |
++-----------+------------------+---------------------------------+------------------------------------+----------+---------------+
+16 rows in set (0.00 sec)

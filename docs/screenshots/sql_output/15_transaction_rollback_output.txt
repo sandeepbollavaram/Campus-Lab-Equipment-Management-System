@@ -1,0 +1,52 @@
+mysql> -- START TRANSACTION, ROLLBACK and COMMIT (08_transactions.sql)
+--------------
+SELECT available_quantity AS before_tx FROM equipment WHERE equipment_id = 15
+--------------
+
++-----------+
+| before_tx |
++-----------+
+|        17 |
++-----------+
+1 row in set (0.00 sec)
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+INSERT INTO borrow_records (student_id, equipment_id, issue_date, due_date, quantity, borrow_status)
+VALUES (4, 15, CURDATE(), CURDATE() + INTERVAL 7 DAY, 5, 'Borrowed')
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+
+--------------
+SELECT available_quantity AS inside_tx FROM equipment WHERE equipment_id = 15
+--------------
+
++-----------+
+| inside_tx |
++-----------+
+|        12 |
++-----------+
+1 row in set (0.00 sec)
+
+--------------
+ROLLBACK
+--------------
+
+Query OK, 0 rows affected (0.01 sec)
+
+--------------
+SELECT available_quantity AS after_rollback FROM equipment WHERE equipment_id = 15
+--------------
+
++----------------+
+| after_rollback |
++----------------+
+|             17 |
++----------------+
+1 row in set (0.00 sec)

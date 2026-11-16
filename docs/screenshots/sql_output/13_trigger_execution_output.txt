@@ -1,0 +1,82 @@
+mysql> -- Triggers changing and protecting the stock (07_triggers.sql)
+--------------
+SELECT equipment_id, equipment_name, total_quantity, available_quantity FROM equipment WHERE equipment_id = 3
+--------------
+
++--------------+--------------------+----------------+--------------------+
+| equipment_id | equipment_name     | total_quantity | available_quantity |
++--------------+--------------------+----------------+--------------------+
+|            3 | RJ45 Crimping Tool |             10 |                 10 |
++--------------+--------------------+----------------+--------------------+
+1 row in set (0.00 sec)
+
+--------------
+INSERT INTO borrow_records (student_id, equipment_id, issue_date, due_date, quantity, borrow_status)
+VALUES (16, 3, CURDATE(), CURDATE() + INTERVAL 7 DAY, 4, 'Borrowed')
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+
+--------------
+SET @new_borrow = LAST_INSERT_ID()
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+SELECT equipment_id, equipment_name, total_quantity, available_quantity FROM equipment WHERE equipment_id = 3
+--------------
+
++--------------+--------------------+----------------+--------------------+
+| equipment_id | equipment_name     | total_quantity | available_quantity |
++--------------+--------------------+----------------+--------------------+
+|            3 | RJ45 Crimping Tool |             10 |                  6 |
++--------------+--------------------+----------------+--------------------+
+1 row in set (0.00 sec)
+
+--------------
+INSERT INTO borrow_records (student_id, equipment_id, issue_date, due_date, quantity, borrow_status)
+VALUES (16, 3, CURDATE(), CURDATE() + INTERVAL 7 DAY, 50, 'Borrowed')
+--------------
+
+ERROR 1644 (45000) at line 9: Insufficient stock: requested 50, available 6.
+--------------
+UPDATE equipment SET available_quantity = -1 WHERE equipment_id = 3
+--------------
+
+ERROR 1644 (45000) at line 12: Equipment quantities cannot be negative.
+--------------
+UPDATE borrow_records SET borrow_status = 'Returned' WHERE borrow_id = @new_borrow
+--------------
+
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+SELECT borrow_id, quantity, return_date, borrow_status FROM borrow_records WHERE borrow_id = @new_borrow
+--------------
+
++-----------+----------+-------------+---------------+
+| borrow_id | quantity | return_date | borrow_status |
++-----------+----------+-------------+---------------+
+|        17 |        4 | 2026-11-16  | Returned      |
++-----------+----------+-------------+---------------+
+1 row in set (0.00 sec)
+
+--------------
+UPDATE borrow_records SET borrow_status = 'Returned' WHERE borrow_id = @new_borrow
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+Rows matched: 1  Changed: 0  Warnings: 0
+
+--------------
+SELECT equipment_id, equipment_name, total_quantity, available_quantity FROM equipment WHERE equipment_id = 3
+--------------
+
++--------------+--------------------+----------------+--------------------+
+| equipment_id | equipment_name     | total_quantity | available_quantity |
++--------------+--------------------+----------------+--------------------+
+|            3 | RJ45 Crimping Tool |             10 |                 10 |
++--------------+--------------------+----------------+--------------------+
+1 row in set (0.00 sec)

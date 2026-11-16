@@ -1,0 +1,33 @@
+mysql> -- Querying the views (06_views.sql)
+--------------
+SELECT * FROM laboratory_inventory_summary ORDER BY lab_id
+--------------
+
++--------+------------------------------------+------------+-------------+-----------------+-------------+-----------------+---------------+-------------+
+| lab_id | lab_name                           | department | room_number | equipment_types | total_units | available_units | units_on_loan | staff_count |
++--------+------------------------------------+------------+-------------+-----------------+-------------+-----------------+---------------+-------------+
+|      1 | Computer Networks Lab              | CSE        | CSE-204     |               4 |          28 |              26 |             2 |           2 |
+|      2 | Electronics and Microprocessor Lab | ECE        | ECE-112     |               5 |          44 |              41 |             3 |           2 |
+|      3 | Basic Electrical Engineering Lab   | EEE        | EEE-008     |               5 |          37 |              33 |             4 |           1 |
+|      4 | IoT and Embedded Systems Lab       | CSE        | CSE-310     |               5 |          75 |              68 |             7 |           1 |
++--------+------------------------------------+------------+-------------+-----------------+-------------+-----------------+---------------+-------------+
+4 rows in set (0.00 sec)
+
+--------------
+SELECT borrow_id, roll_number, student_name, equipment_name, due_date, current_state, days_overdue
+FROM student_borrowing_history WHERE borrow_status = 'Borrowed' ORDER BY due_date
+--------------
+
++-----------+-------------+------------------+------------------------------+------------+---------------+--------------+
+| borrow_id | roll_number | student_name     | equipment_name               | due_date   | current_state | days_overdue |
++-----------+-------------+------------------+------------------------------+------------+---------------+--------------+
+|         3 | 22ECE005    | Karthik Raghavan | Digital Storage Oscilloscope | 2026-11-11 | Overdue       |            5 |
+|         4 | 23IT008     | Fatima Khan      | Raspberry Pi 4 Model B       | 2026-11-13 | Overdue       |            3 |
+|         8 | 24IT016     | Rahul Gupta      | ESP32 Development Board      | 2026-11-15 | Overdue       |            1 |
+|         1 | 23CSE001    | Aarav Sharma     | Cisco Catalyst 2960 Switch   | 2026-11-18 | On Loan       |            0 |
+|         7 | 24ECE041    | Vikram Singh     | Digital Multimeter           | 2026-11-19 | On Loan       |            0 |
+|         2 | 24CSE027    | Rohan Verma      | Arduino Uno R3               | 2026-11-20 | On Loan       |            0 |
+|         5 | 23EEE022    | Pooja Hegde      | Clamp Meter                  | 2026-11-21 | On Loan       |            0 |
+|         6 | 22EEE011    | Harish Patil     | Clamp Meter                  | 2026-11-22 | On Loan       |            0 |
++-----------+-------------+------------------+------------------------------+------------+---------------+--------------+
+8 rows in set (0.00 sec)

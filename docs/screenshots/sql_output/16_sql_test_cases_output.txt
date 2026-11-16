@@ -1,0 +1,43 @@
+mysql> -- Automated database test cases (09_test_cases.sql)
+mysql> source database/09_test_cases.sql
++---------+---------------------------------------------+-------------------------------------+-----------------------------------------------------------------------------+--------+
+| test_id | test_case                                   | expected                            | actual                                                                      | result |
++---------+---------------------------------------------+-------------------------------------+-----------------------------------------------------------------------------+--------+
+| TC01    | Normal borrowing (2 of 5 units)             | Succeeds                            | Succeeded                                                                   | PASS   |
+| TC02    | Stock after borrowing (trigger reduced it)  | 3                                   | 3                                                                           | PASS   |
+| TC03    | Borrow more than available (4 > 3)          | Error: Insufficient stock           | Insufficient stock: requested 4, available 3.                               | PASS   |
+| TC04    | Stock unchanged after rejected borrowing    | 3                                   | 3                                                                           | PASS   |
+| TC05    | Borrow quantity 0                           | Error: must be greater than zero    | Borrow quantity must be greater than zero.                                  | PASS   |
+| TC06    | Borrow quantity -2                          | Error: must be greater than zero    | Borrow quantity must be greater than zero.                                  | PASS   |
+| TC07    | Borrow equipment that is Under Maintenance  | Error: cannot be borrowed           | Equipment cannot be borrowed because its status is 'Under Maintenance'.     | PASS   |
+| TC08    | Return the borrowed equipment               | Succeeds                            | Succeeded                                                                   | PASS   |
+| TC09    | Stock after returning (trigger restored it) | 5                                   | 5                                                                           | PASS   |
+| TC10    | return_date filled automatically            | 2026-11-16                          | 2026-11-16                                                                  | PASS   |
+| TC11    | Update an already-returned record again     | Succeeds                            | Succeeded                                                                   | PASS   |
+| TC12    | No duplicate stock increase on 2nd update   | 5                                   | 5                                                                           | PASS   |
+| TC13    | Re-open a returned record                   | Error: cannot be reopened           | A returned record cannot be reopened. Create a new borrow record instead.   | PASS   |
+| TC14    | Borrow with a non-existent student (FK)     | Error: foreign key constraint fails | Cannot add or update a child row: a foreign key constraint fails (`campus_l | PASS   |
+| TC15    | Borrow a non-existent equipment id          | Error: Equipment does not exist     | Equipment does not exist.                                                   | PASS   |
+| TC16    | Due date earlier than issue date (CHECK)    | Error: chk_borrow_dates             | Check constraint 'chk_borrow_dates' is violated.                            | PASS   |
+| TC17    | Duplicate student e-mail (UNIQUE)           | Error: Duplicate entry              | Duplicate entry 'aarav.sharma@student.campus.edu' for key 'students.uq_stud | PASS   |
+| TC18    | Duplicate primary key (lab_id = 1)          | Error: Duplicate entry              | Duplicate entry '1' for key 'laboratories.PRIMARY'                          | PASS   |
+| TC19    | Year of study = 5 (CHECK)                   | Error: chk_students_year            | Check constraint 'chk_students_year' is violated.                           | PASS   |
+| TC20    | Delete a lab that still owns equipment (FK) | Error: foreign key constraint fails | Cannot delete or update a parent row: a foreign key constraint fails (`camp | PASS   |
+| TC21    | Borrow exactly the remaining stock (5 of 5) | Succeeds                            | Succeeded                                                                   | PASS   |
+| TC21b   | Stock after borrowing all units             | 0                                   | 0                                                                           | PASS   |
+| TC22    | Direct update making stock negative         | Error: cannot be negative           | Equipment quantities cannot be negative.                                    | PASS   |
+| TC23    | Direct update making available > total      | Error: cannot exceed total quantity | Available quantity cannot exceed total quantity.                            | PASS   |
+| TC24    | Increase an open loan beyond stock (5 -> 6) | Error: Insufficient stock           | Insufficient stock: requested 1 more, available 0.                          | PASS   |
+| TC25    | Delete an open loan                         | Succeeds                            | Succeeded                                                                   | PASS   |
+| TC25b   | Stock restored after deleting open loan     | 5                                   | 5                                                                           | PASS   |
++---------+---------------------------------------------+-------------------------------------+-----------------------------------------------------------------------------+--------+
++-------------+--------+--------+
+| total_tests | passed | failed |
++-------------+--------+--------+
+|          27 |     27 |      0 |
++-------------+--------+--------+
++-------------------------------+
+| test_rows_left_after_rollback |
++-------------------------------+
+|                             0 |
++-------------------------------+
