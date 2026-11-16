@@ -1,0 +1,15 @@
+%% Borrow and return processing, showing where the triggers act
+flowchart TD
+    A["Staff submits Borrow form"] --> B{"Server-side validation<br/>(whole numbers, quantity >= 1)"}
+    B -- invalid --> X["Show error, nothing saved"]
+    B -- valid --> C["START TRANSACTION<br/>SELECT ... FOR UPDATE"]
+    C --> D["INSERT INTO borrow_records<br/>(status = 'Borrowed')"]
+    D --> E{"BEFORE INSERT trigger<br/>quantity > 0? status Active?<br/>quantity <= available?"}
+    E -- no --> R["SIGNAL error -> ROLLBACK<br/>stock unchanged"]
+    E -- yes --> G["AFTER INSERT trigger<br/>available_quantity -= quantity"]
+    G --> H["COMMIT<br/>show 'Available x -> y'"]
+    H --> I["Staff clicks 'Mark returned'"]
+    I --> J["UPDATE borrow_records<br/>SET borrow_status = 'Returned'"]
+    J --> K["BEFORE UPDATE trigger<br/>return_date = CURDATE()"]
+    K --> L["AFTER UPDATE trigger<br/>only on Borrowed -> Returned:<br/>available_quantity += quantity"]
+    L --> N["COMMIT<br/>show 'Available y -> x'"]

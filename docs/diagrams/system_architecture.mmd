@@ -1,0 +1,13 @@
+%% Three-tier architecture of the system
+flowchart LR
+    U["Lab staff<br/>(web browser)"] -->|"HTTP request<br/>(forms, links)"| F
+    subgraph APP ["Application tier - Python Flask"]
+        F["Routes<br/>students, labs, equipment,<br/>borrow, return, maintenance, reports"] --> V["Server-side<br/>validation"]
+        V --> D["database.py<br/>parameterised SQL,<br/>transactions"]
+    end
+    D -->|"mysql-connector-python"| M
+    subgraph DB ["Data tier - MySQL 8.0 (campus_lab_db)"]
+        M["6 tables<br/>PK, FK, UNIQUE, CHECK"] --- T["7 triggers<br/>stock control"]
+        M --- W["4 views<br/>reports"]
+    end
+    F -->|"HTML page<br/>(Jinja2 + Bootstrap)"| U

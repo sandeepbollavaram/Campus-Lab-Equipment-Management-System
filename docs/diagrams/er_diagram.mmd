@@ -1,0 +1,60 @@
+%% Campus Laboratory Equipment Management System - ER diagram
+%% Crow's foot notation. Matches database/02_create_tables.sql exactly.
+%%   ||  exactly one        o{  zero or more
+%% Edit this file and run: python scripts/render_diagrams.py
+erDiagram
+    LABORATORIES ||--o{ STAFF : "employs"
+    LABORATORIES ||--o{ EQUIPMENT : "holds"
+    STUDENTS ||--o{ BORROW_RECORDS : "makes"
+    EQUIPMENT ||--o{ BORROW_RECORDS : "is borrowed in"
+    EQUIPMENT ||--o{ MAINTENANCE : "undergoes"
+    STAFF ||--o{ MAINTENANCE : "performs"
+
+    LABORATORIES {
+        int lab_id PK
+        varchar lab_name UK "NOT NULL"
+        varchar department "NOT NULL"
+        varchar room_number UK "NOT NULL"
+    }
+    STUDENTS {
+        int student_id PK
+        varchar roll_number UK "NOT NULL"
+        varchar student_name "NOT NULL"
+        varchar department "NOT NULL"
+        tinyint year_of_study "CHECK 1-4"
+        varchar email UK "NOT NULL"
+        char phone UK "10 digits"
+    }
+    STAFF {
+        int staff_id PK
+        varchar staff_name "NOT NULL"
+        varchar email UK "NOT NULL"
+        int lab_id FK "NOT NULL"
+    }
+    EQUIPMENT {
+        int equipment_id PK
+        varchar equipment_name "UK with lab_id"
+        varchar category "NOT NULL"
+        int lab_id FK "NOT NULL"
+        int total_quantity "CHECK >= 0"
+        int available_quantity "CHECK 0..total"
+        enum equipment_status "Active / Under Maintenance / Retired"
+    }
+    BORROW_RECORDS {
+        int borrow_id PK
+        int student_id FK "NOT NULL"
+        int equipment_id FK "NOT NULL"
+        date issue_date "NOT NULL"
+        date due_date "CHECK >= issue_date"
+        date return_date "NULL until returned"
+        int quantity "CHECK > 0"
+        enum borrow_status "Borrowed / Returned"
+    }
+    MAINTENANCE {
+        int maintenance_id PK
+        int equipment_id FK "NOT NULL"
+        int staff_id FK "NOT NULL"
+        date maintenance_date "NOT NULL"
+        varchar description "NOT NULL"
+        enum maintenance_status "Scheduled / In Progress / Completed"
+    }
