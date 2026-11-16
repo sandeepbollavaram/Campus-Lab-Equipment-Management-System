@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import state_badge %}
+{% set active_page = 'maintenance' %}
+{% block title %}Maintenance{% endblock %}
+{% block heading %}Maintenance Records{% endblock %}
+{% block subtitle %}Service and repair history of laboratory equipment (table: maintenance){% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-xl-9">
+        <div class="card">
+            <div class="card-header">Maintenance history <span class="badge text-bg-secondary">{{ records|length }}</span></div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>#</th><th>Date</th><th>Equipment</th><th>Laboratory</th><th>Staff</th><th>Description</th><th>Status</th><th>Update</th></tr></thead>
+                    <tbody>
+                    {% for m in records %}
+                    <tr>
+                        <td>{{ m.maintenance_id }}</td>
+                        <td>{{ m.maintenance_date|datefmt }}</td>
+                        <td class="fw-semibold">{{ m.equipment_name }}</td>
+                        <td>{{ m.lab_name }}</td>
+                        <td>{{ m.staff_name }}</td>
+                        <td>{{ m.description }}</td>
+                        <td>{{ state_badge(m.maintenance_status) }}</td>
+                        <td>
+                            <form class="d-flex gap-1" method="post" action="{{ url_for('maintenance.change_status', maintenance_id=m.maintenance_id) }}">
+                                <select class="form-select form-select-sm" name="maintenance_status" aria-label="Status">
+                                    {% for s in statuses %}<option {% if s == m.maintenance_status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+                                </select>
+                                <button class="btn btn-sm btn-outline-secondary" type="submit">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3">
+        <div class="card">
+            <div class="card-header">Record maintenance</div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('maintenance.add_maintenance') }}">
+                    <div class="mb-2">
+                        <label class="form-label" for="m_equipment">Equipment</label>
+                        <select class="form-select" id="m_equipment" name="equipment_id">
+                            {% for e in equipment %}<option value="{{ e.equipment_id }}">{{ e.equipment_name }} ({{ e.lab_name }})</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="m_staff">Performed by</label>
+                        <select class="form-select" id="m_staff" name="staff_id">
+                            {% for s in staff %}<option value="{{ s.staff_id }}">{{ s.staff_name }} ({{ s.lab_name }})</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="m_date">Date</label>
+                        <input class="form-control" id="m_date" name="maintenance_date" type="date" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="m_desc">Description</label>
+                        <textarea class="form-control" id="m_desc" name="description" rows="3" maxlength="255" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="m_status">Status</label>
+                        <select class="form-select" id="m_status" name="maintenance_status">
+                            {% for s in statuses %}<option>{{ s }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit">Save maintenance record</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

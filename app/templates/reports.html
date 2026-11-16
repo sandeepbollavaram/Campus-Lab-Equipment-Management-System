@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import result_table %}
+{% set active_page = 'reports' %}
+{% block title %}Reports{% endblock %}
+{% block heading %}Reports{% endblock %}
+{% block subtitle %}Each report shows the SQL statement and its live result from MySQL{% endblock %}
+
+{% block content %}
+{% if only %}
+<p><a href="{{ url_for('reports.index') }}">&larr; All reports</a></p>
+{% else %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+    {% for key, r in reports.items() %}
+    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('reports.single', key=key) }}">{{ r.title }}</a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% for key, r in reports.items() %}
+<div class="card mb-3" id="report-{{ key }}">
+    <div class="card-header">{{ r.title }}</div>
+    <div class="card-body">
+        <div class="sql-block">{{ r.sql }}</div>
+        {{ result_table(results[key]) }}
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

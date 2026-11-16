@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% set active_page = 'labs' %}
+{% block title %}Laboratories{% endblock %}
+{% block heading %}Laboratory Management{% endblock %}
+{% block subtitle %}Laboratories, their staff and stock (tables: laboratories, staff; view: laboratory_inventory_summary){% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-xl-8">
+        <div class="card mb-3">
+            <div class="card-header">Laboratory records</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>ID</th><th>Laboratory</th><th>Dept.</th><th>Room</th><th>Equipment types</th><th>Total units</th><th>Available</th><th>On loan</th><th>Staff</th></tr></thead>
+                    <tbody>
+                    {% for l in labs %}
+                    <tr>
+                        <td>{{ l.lab_id }}</td>
+                        <td class="fw-semibold">{{ l.lab_name }}</td>
+                        <td>{{ l.department }}</td>
+                        <td>{{ l.room_number }}</td>
+                        <td>{{ l.equipment_types }}</td>
+                        <td>{{ l.total_units }}</td>
+                        <td>{{ l.available_units }}</td>
+                        <td>{{ l.units_on_loan }}</td>
+                        <td>{{ l.staff_count }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">Laboratory staff</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>ID</th><th>Name</th><th>E-mail</th><th>Laboratory</th></tr></thead>
+                    <tbody>
+                    {% for s in staff %}
+                    <tr><td>{{ s.staff_id }}</td><td>{{ s.staff_name }}</td><td>{{ s.email }}</td><td>{{ s.lab_name }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card mb-3">
+            <div class="card-header">Add laboratory</div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('laboratories.add_lab') }}">
+                    <div class="mb-2">
+                        <label class="form-label" for="lab_name">Laboratory name</label>
+                        <input class="form-control" id="lab_name" name="lab_name" required maxlength="100">
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label" for="lab_department">Department</label>
+                            <select class="form-select" id="lab_department" name="department">
+                                {% for d in departments %}<option>{{ d }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="room_number">Room number</label>
+                            <input class="form-control" id="room_number" name="room_number" required maxlength="10" placeholder="e.g. CSE-105">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit">Add laboratory</button>
+                </form>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">Add staff member</div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('laboratories.add_staff') }}">
+                    <div class="mb-2">
+                        <label class="form-label" for="staff_name">Name</label>
+                        <input class="form-control" id="staff_name" name="staff_name" required maxlength="100">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="staff_email">E-mail</label>
+                        <input class="form-control" id="staff_email" name="email" type="email" required maxlength="100">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="staff_lab">Laboratory in charge</label>
+                        <select class="form-select" id="staff_lab" name="lab_id">
+                            {% for l in labs %}<option value="{{ l.lab_id }}">{{ l.lab_name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit">Add staff member</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

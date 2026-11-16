@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% from "_macros.html" import state_badge %}
+{% set active_page = 'dashboard' %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block subtitle %}Live figures read from the campus_lab_db MySQL database{% endblock %}
+{% block actions %}
+<a class="btn btn-primary" href="{{ url_for('borrowing.borrow_form') }}">Borrow equipment</a>
+<a class="btn btn-outline-primary" href="{{ url_for('borrowing.return_list') }}">Return equipment</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    {% set cards = [
+        ('Students', stats.students, ''),
+        ('Laboratories', stats.laboratories, ''),
+        ('Staff', stats.staff, ''),
+        ('Equipment types', stats.equipment_types, ''),
+        ('Total units', stats.total_units, ''),
+        ('Units available', stats.available_units, 'stat-accent'),
+        ('Active loans', stats.active_loans, ''),
+        ('Overdue loans', stats.overdue_loans, 'stat-danger'),
+    ] %}
+    {% for label, value, extra in cards %}
+    <div class="col-6 col-md-3 col-xl">
+        <div class="card stat-card {{ extra }} h-100">
+            <div class="card-body">
+                <div class="stat-value">{{ value }}</div>
+                <div class="stat-label">{{ label }}</div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-7">
+        <div class="card h-100">
+            <div class="card-header">Recent borrowing activity</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>#</th><th>Student</th><th>Equipment</th><th>Qty</th><th>Issued</th><th>Due</th><th>State</th></tr></thead>
+                    <tbody>
+                    {% for r in recent %}
+                    <tr>
+                        <td>{{ r.borrow_id }}</td>
+                        <td>{{ r.student_name }}<div class="small text-body-secondary">{{ r.roll_number }}</div></td>
+                        <td>{{ r.equipment_name }}</td>
+                        <td>{{ r.quantity }}</td>
+                        <td>{{ r.issue_date|datefmt }}</td>
+                        <td>{{ r.due_date|datefmt }}</td>
+                        <td>{{ state_badge(r.current_state) }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between">
+                <span>Overdue equipment</span>
+                <span class="badge text-bg-danger">{{ overdue|length }}</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>Student</th><th>Equipment</th><th>Due</th><th>Days late</th></tr></thead>
+                    <tbody>
+                    {% for o in overdue %}
+                    <tr>
+                        <td>{{ o.student_name }}<div class="small text-body-secondary">{{ o.phone }}</div></td>
+                        <td>{{ o.quantity }} x {{ o.equipment_name }}</td>
+                        <td>{{ o.due_date|datefmt }}</td>
+                        <td><span class="badge text-bg-danger">{{ o.days_overdue }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-body-secondary">No overdue equipment.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">Laboratory inventory summary <span class="fw-normal text-body-secondary">(laboratory_inventory_summary view)</span></div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>Laboratory</th><th>Dept.</th><th>Room</th><th>Equipment types</th><th>Total units</th><th>Available</th><th>On loan</th><th>Staff</th></tr></thead>
+                    <tbody>
+                    {% for l in labs %}
+                    <tr>
+                        <td class="fw-semibold">{{ l.lab_name }}</td><td>{{ l.department }}</td><td>{{ l.room_number }}</td>
+                        <td>{{ l.equipment_types }}</td><td>{{ l.total_units }}</td>
+                        <td>{{ l.available_units }}</td><td>{{ l.units_on_loan }}</td><td>{{ l.staff_count }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

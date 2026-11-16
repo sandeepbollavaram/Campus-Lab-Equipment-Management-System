@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_macros.html" import state_badge, stock %}
+{% set active_page = 'equipment' %}
+{% block title %}Equipment{% endblock %}
+{% block heading %}Equipment Inventory{% endblock %}
+{% block subtitle %}Stock levels are updated automatically by database triggers when equipment is borrowed or returned{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-xl-9">
+        <div class="card">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span>Equipment records <span class="badge text-bg-secondary">{{ equipment|length }}</span></span>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Filter">
+                    {% for key, label in [('all', 'All equipment'), ('available', 'Available'), ('unavailable', 'Unavailable')] %}
+                    <a class="btn {% if show == key %}btn-primary{% else %}btn-outline-primary{% endif %}"
+                       href="{{ url_for('equipment.list_equipment', show=key) }}">{{ label }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>ID</th><th>Equipment</th><th>Category</th><th>Laboratory</th><th>Available / Total</th><th>Status</th><th>Change status</th></tr></thead>
+                    <tbody>
+                    {% for e in equipment %}
+                    <tr>
+                        <td>{{ e.equipment_id }}</td>
+                        <td class="fw-semibold">{{ e.equipment_name }}</td>
+                        <td>{{ e.category }}</td>
+                        <td>{{ e.lab_name }}</td>
+                        <td>{{ stock(e.available_quantity, e.total_quantity, e.equipment_status) }}</td>
+                        <td>{{ state_badge(e.equipment_status) }}</td>
+                        <td>
+                            <form class="d-flex gap-1" method="post" action="{{ url_for('equipment.change_status', equipment_id=e.equipment_id) }}">
+                                <input type="hidden" name="show" value="{{ show }}">
+                                <select class="form-select form-select-sm" name="equipment_status" aria-label="Status">
+                                    {% for s in statuses %}<option {% if s == e.equipment_status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+                                </select>
+                                <button class="btn btn-sm btn-outline-secondary" type="submit">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-body-secondary">No equipment matches this filter.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3">
+        <div class="card">
+            <div class="card-header">Add equipment</div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('equipment.add_equipment') }}">
+                    <div class="mb-2">
+                        <label class="form-label" for="equipment_name">Equipment name</label>
+                        <input class="form-control" id="equipment_name" name="equipment_name" required maxlength="100">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="category">Category</label>
+                        <input class="form-control" id="category" name="category" list="categoryList" required maxlength="50">
+                        <datalist id="categoryList">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="lab_id">Laboratory</label>
+                        <select class="form-select" id="lab_id" name="lab_id">
+                            {% for l in labs %}<option value="{{ l.lab_id }}">{{ l.lab_name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="total_quantity">Total quantity</label>
+                        <input class="form-control" id="total_quantity" name="total_quantity" type="number" min="1" required>
+                        <div class="form-text">All units start as available.</div>
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit">Add equipment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

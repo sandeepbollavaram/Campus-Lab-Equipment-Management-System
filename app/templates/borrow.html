@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_macros.html" import state_badge %}
+{% set active_page = 'borrow' %}
+{% block title %}Borrow equipment{% endblock %}
+{% block heading %}Borrow Equipment{% endblock %}
+{% block subtitle %}Creates a borrow record inside a transaction; triggers check the stock and reduce the available quantity{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-header">New borrowing</div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('borrowing.borrow_equipment') }}">
+                    <div class="mb-2">
+                        <label class="form-label" for="student_id">Student</label>
+                        <select class="form-select" id="student_id" name="student_id" required>
+                            {% for s in students %}
+                            <option value="{{ s.student_id }}">{{ s.roll_number }} - {{ s.student_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="equipment_id">Equipment (available units)</label>
+                        <select class="form-select" id="equipment_id" name="equipment_id" required>
+                            {% for e in equipment %}
+                            <option value="{{ e.equipment_id }}">
+                                {{ e.equipment_name }} - {{ e.lab_name }} ({{ e.available_quantity }} available{% if e.equipment_status != 'Active' %}, {{ e.equipment_status }}{% endif %})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label" for="quantity">Quantity</label>
+                            <input class="form-control" id="quantity" name="quantity" type="number" min="1" value="1" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="loan_days">Loan period</label>
+                            <select class="form-select" id="loan_days" name="loan_days">
+                                {% for d in loan_periods %}
+                                <option value="{{ d }}" {% if d == 7 %}selected{% endif %}>{{ d }} day{{ 's' if d > 1 }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit">Issue equipment</button>
+                    <p class="form-text mt-2 mb-0">Issue date is today's date on the database server.
+                        If the quantity exceeds the available stock, the database trigger rejects the record.</p>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-8">
+        <div class="card">
+            <div class="card-header">Equipment currently on loan <span class="badge text-bg-primary">{{ loans|length }}</span></div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>#</th><th>Student</th><th>Equipment</th><th>Qty</th><th>Issued</th><th>Due</th><th>State</th></tr></thead>
+                    <tbody>
+                    {% for l in loans %}
+                    <tr>
+                        <td>{{ l.borrow_id }}</td>
+                        <td>{{ l.student_name }}<div class="small text-body-secondary">{{ l.roll_number }}</div></td>
+                        <td>{{ l.equipment_name }}<div class="small text-body-secondary">{{ l.lab_name }}</div></td>
+                        <td>{{ l.quantity }}</td>
+                        <td>{{ l.issue_date|datefmt }}</td>
+                        <td>{{ l.due_date|datefmt }}</td>
+                        <td>{{ state_badge(l.current_state) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-body-secondary">No equipment is on loan.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

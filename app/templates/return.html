@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import state_badge %}
+{% set active_page = 'return' %}
+{% block title %}Return equipment{% endblock %}
+{% block heading %}Return Equipment{% endblock %}
+{% block subtitle %}Marking a record as returned fires the AFTER UPDATE trigger, which adds the units back to stock exactly once{% endblock %}
+{% block actions %}<a class="btn btn-outline-primary" href="{{ url_for('borrowing.history') }}">Full borrowing history</a>{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">Open borrow records <span class="badge text-bg-primary">{{ loans|length }}</span></div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead><tr><th>#</th><th>Student</th><th>Equipment</th><th>Laboratory</th><th>Qty</th><th>Issued</th><th>Due</th><th>State</th><th></th></tr></thead>
+            <tbody>
+            {% for l in loans %}
+            <tr>
+                <td>{{ l.borrow_id }}</td>
+                <td>{{ l.student_name }}<div class="small text-body-secondary">{{ l.roll_number }}</div></td>
+                <td class="fw-semibold">{{ l.equipment_name }}</td>
+                <td>{{ l.lab_name }}</td>
+                <td>{{ l.quantity }}</td>
+                <td>{{ l.issue_date|datefmt }}</td>
+                <td>{{ l.due_date|datefmt }}</td>
+                <td>{{ state_badge(l.current_state) }}{% if l.days_overdue %} <span class="small text-danger">{{ l.days_overdue }} day(s)</span>{% endif %}</td>
+                <td>
+                    <form method="post" action="{{ url_for('borrowing.return_equipment', borrow_id=l.borrow_id) }}">
+                        <button class="btn btn-sm btn-success" type="submit" id="return-{{ l.borrow_id }}">Mark returned</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" class="text-body-secondary">All equipment has been returned.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

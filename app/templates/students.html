@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% set active_page = 'students' %}
+{% block title %}Students{% endblock %}
+{% block heading %}Student Management{% endblock %}
+{% block subtitle %}Add and view students (table: students){% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-xl-3 col-lg-4">
+        <div class="card">
+            <div class="card-header">Add student</div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('students.add_student') }}" novalidate>
+                    <div class="mb-2">
+                        <label class="form-label" for="roll_number">Roll number</label>
+                        <input class="form-control" id="roll_number" name="roll_number" placeholder="e.g. 25CSE050"
+                               value="{{ form.get('roll_number', '') }}" required maxlength="15">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="student_name">Full name</label>
+                        <input class="form-control" id="student_name" name="student_name"
+                               value="{{ form.get('student_name', '') }}" required maxlength="100">
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-7">
+                            <label class="form-label" for="department">Department</label>
+                            <select class="form-select" id="department" name="department" required>
+                                {% for d in departments %}
+                                <option value="{{ d }}" {% if form.get('department') == d %}selected{% endif %}>{{ d }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label" for="year_of_study">Year</label>
+                            <select class="form-select" id="year_of_study" name="year_of_study" required>
+                                {% for y in range(1, 5) %}
+                                <option value="{{ y }}" {% if form.get('year_of_study') == y|string %}selected{% endif %}>{{ y }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="email">E-mail</label>
+                        <input class="form-control" id="email" name="email" type="email"
+                               value="{{ form.get('email', '') }}" required maxlength="100">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="phone">Phone (10 digits)</label>
+                        <input class="form-control" id="phone" name="phone" inputmode="numeric"
+                               value="{{ form.get('phone', '') }}" required maxlength="10">
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit">Add student</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-9 col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span>Student records <span class="badge text-bg-secondary">{{ students|length }}</span></span>
+                <form class="d-flex gap-2" method="get" action="{{ url_for('students.list_students') }}">
+                    <input class="form-control form-control-sm" name="q" value="{{ search }}" placeholder="Name, roll no. or dept.">
+                    <button class="btn btn-sm btn-outline-primary" type="submit">Search</button>
+                    {% if search %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('students.list_students') }}">Clear</a>{% endif %}
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>ID</th><th>Roll no.</th><th>Name</th><th>Dept.</th><th>Year</th><th>E-mail</th><th>Phone</th><th>Active loans</th><th></th></tr></thead>
+                    <tbody>
+                    {% for s in students %}
+                    <tr>
+                        <td>{{ s.student_id }}</td>
+                        <td class="fw-semibold">{{ s.roll_number }}</td>
+                        <td>{{ s.student_name }}</td>
+                        <td>{{ s.department }}</td>
+                        <td>{{ s.year_of_study }}</td>
+                        <td>{{ s.email }}</td>
+                        <td>{{ s.phone }}</td>
+                        <td>{% if s.active_loans %}<span class="badge text-bg-primary">{{ s.active_loans }}</span>{% else %}0{% endif %}</td>
+                        <td>
+                            <form method="post" action="{{ url_for('students.delete_student', student_id=s.student_id) }}"
+                                  onsubmit="return confirm('Delete student {{ s.roll_number }}?');">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="9" class="text-body-secondary">No students found.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

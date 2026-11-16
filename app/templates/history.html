@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import state_badge %}
+{% set active_page = 'return' %}
+{% block title %}Borrowing history{% endblock %}
+{% block heading %}Borrowing History{% endblock %}
+{% block subtitle %}All borrow records from the student_borrowing_history view (Overdue / Returned Late are derived, not stored){% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">Borrowing history <span class="badge text-bg-secondary">{{ rows|length }}</span></div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead><tr><th>#</th><th>Roll no.</th><th>Student</th><th>Dept.</th><th>Equipment</th><th>Qty</th><th>Issued</th><th>Due</th><th>Returned</th><th>State</th></tr></thead>
+            <tbody>
+            {% for r in rows %}
+            <tr>
+                <td>{{ r.borrow_id }}</td><td>{{ r.roll_number }}</td><td>{{ r.student_name }}</td><td>{{ r.department }}</td>
+                <td>{{ r.equipment_name }}</td><td>{{ r.quantity }}</td>
+                <td>{{ r.issue_date|datefmt }}</td><td>{{ r.due_date|datefmt }}</td><td>{{ r.return_date|datefmt }}</td>
+                <td>{{ state_badge(r.current_state) }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

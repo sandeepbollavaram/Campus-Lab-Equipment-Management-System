@@ -1,0 +1,51 @@
+{% macro state_badge(state) -%}
+    {%- set colours = {
+        'On Loan': 'primary', 'Overdue': 'danger', 'Returned': 'success', 'Returned Late': 'warning',
+        'Borrowed': 'primary',
+        'Active': 'success', 'Under Maintenance': 'warning', 'Retired': 'secondary',
+        'Scheduled': 'info', 'In Progress': 'warning', 'Completed': 'success'
+    } -%}
+    <span class="badge rounded-pill text-bg-{{ colours.get(state, 'secondary') }}">{{ state }}</span>
+{%- endmacro %}
+
+{% macro stock(available, total, status='Active') -%}
+    {%- if status != 'Active' -%}
+        <span class="stock stock-muted">{{ available }} / {{ total }}</span>
+    {%- elif available == 0 -%}
+        <span class="stock stock-out">{{ available }} / {{ total }}</span>
+    {%- elif available * 4 <= total -%}
+        <span class="stock stock-low">{{ available }} / {{ total }}</span>
+    {%- else -%}
+        <span class="stock stock-ok">{{ available }} / {{ total }}</span>
+    {%- endif -%}
+{%- endmacro %}
+
+{# Generic table for report / view output: column names come from the query. #}
+{% macro result_table(rows) -%}
+    {% if rows %}
+    <div class="table-responsive">
+        <table class="table table-sm table-hover table-bordered align-middle result-table mb-0">
+            <thead>
+            <tr>{% for col in rows[0].keys() %}<th>{{ col }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody>
+            {% for row in rows %}
+            <tr>
+                {% for col, value in row.items() %}
+                <td>
+                    {%- if col in ['current_state', 'equipment_status', 'maintenance_status'] -%}
+                        {{ state_badge(value) }}
+                    {%- elif value is none -%}<span class="text-body-tertiary">NULL</span>
+                    {%- else -%}{{ value }}{%- endif -%}
+                </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="small text-body-secondary mt-1">{{ rows|length }} row(s)</div>
+    {% else %}
+    <p class="text-body-secondary mb-0">Empty set (0 rows).</p>
+    {% endif %}
+{%- endmacro %}
