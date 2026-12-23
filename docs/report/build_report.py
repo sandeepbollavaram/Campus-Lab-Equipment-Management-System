@@ -37,10 +37,12 @@ ASSETS = REPORT_DIR / "assets"
 REPO_URL = "https://github.com/sandeepbollavaram/Campus-Lab-Equipment-Management-System"
 
 PROJECT_TITLE = "DESIGN AND IMPLEMENTATION OF A CAMPUS LABORATORY EQUIPMENT MANAGEMENT SYSTEM USING DBMS"
+# The register numbers are left empty because this file is public.
+# Fill them in only for the copy you hand in.
 TEAM = [
-    ("BOLLAVRAM SANDEEP KUMAR", "11249A040"),
-    ("B. MANOBHIRAM", "11249A046"),
-    ("K. NARESH", "11249A150"),
+    ("BOLLAVRAM SANDEEP KUMAR", ""),
+    ("B. MANOBHIRAM", ""),
+    ("K. NARESH", ""),
 ]
 GUIDE = ("Ms. Hema Poorani J", "Assistant Professor")
 DEGREE = "BACHELOR OF ENGINEERING"
@@ -430,7 +432,7 @@ def title_page(r: Report):
     line(PROJECT_TITLE, 17, True, 14)
     line("Submitted by", 12, False, 4, True)
     for name, reg in TEAM:
-        line(f"{name}  ({reg})", 12.5, True, 1)
+        line(f"{name}  ({reg})" if reg else name, 12.5, True, 1)
     line("", 6, False, 8)
     line("Under the guidance of", 12, False, 4, True)
     line(GUIDE[0], 12.5, True, 1)
@@ -499,7 +501,8 @@ def certificate_page(r: Report):
     title.alignment = c
     title.add_run("BONAFIDE CERTIFICATE")
 
-    names = ", ".join(f"**{n} ({reg})**" for n, reg in TEAM[:-1]) + f" and **{TEAM[-1][0]} ({TEAM[-1][1]})**"
+    people = [f"**{n} ({reg})**" if reg else f"**{n}**" for n, reg in TEAM]
+    names = ", ".join(people[:-1]) + f" and {people[-1]}"
     r.para(
         "This is to certify that the DBMS mini project report titled **\"Design and Implementation of a "
         "Campus Laboratory Equipment Management System Using DBMS\"** "

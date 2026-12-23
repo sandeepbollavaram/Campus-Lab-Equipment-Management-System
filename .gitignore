@@ -8,6 +8,9 @@ venv/
 # Local configuration (contains the database password)
 .env
 
+# Full version of the report for the college (stays on this computer)
+docs/report/original/
+
 # Word lock / temp files
 ~$*.docx
 

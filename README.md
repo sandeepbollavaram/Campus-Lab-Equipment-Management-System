@@ -4,13 +4,7 @@
 DBMS Mini Project - B.E. Computer Science and Engineering (Artificial Intelligence and Data Science)
 Department of Computer Science and Engineering, Sri Chandrasekharendra Saraswathi Viswa Mahavidyalaya, Kanchipuram
 
-| Team member | Register number |
-|-------------|-----------------|
-| Bollavram Sandeep Kumar | 11249A040 |
-| B. Manobhiram | 11249A046 |
-| K. Naresh | 11249A150 |
-
-**Project guide:** Ms. Hema Poorani J, Assistant Professor, Department of Computer Science and Engineering
+Team project by three students.
 
 **Report:** [PDF](docs/report/Campus_Lab_Equipment_Management_System_Report.pdf) ·
 [DOCX](docs/report/Campus_Lab_Equipment_Management_System_Report.docx)
@@ -127,11 +121,15 @@ If PowerShell refuses to run `Activate.ps1`, run this once in the same window an
 
 ### 6.1 Start MySQL 8.0
 
+Choose your own database password. Write it into `.env` as `DB_PASSWORD` and into the first line of the
+commands below.
+
 **Option A - Docker (used during development).** First time only:
 
 ```powershell
+$pw = "<your password>"
 docker run -d --name campus-lab-mysql -p 127.0.0.1:3307:3306 `
-  -e MYSQL_ROOT_PASSWORD=LabRoot@2026 `
+  -e MYSQL_ROOT_PASSWORD=$pw `
   -v campus-lab-mysql-data:/var/lib/mysql `
   --restart unless-stopped mysql:8.0 --character-set-server=utf8mb4
 ```
@@ -168,9 +166,10 @@ python scripts\setup_database.py --file database\05_joins_and_aggregates.sql
 **With the MySQL command-line client in Docker:**
 
 ```powershell
+$pw = "<your password>"
 Get-ChildItem database\0*.sql | Sort-Object Name | ForEach-Object {
     Write-Host "== $($_.Name)"
-    Get-Content $_.FullName -Raw | docker exec -i campus-lab-mysql mysql -uroot -pLabRoot@2026 -t
+    Get-Content $_.FullName -Raw | docker exec -i campus-lab-mysql mysql -uroot "-p$pw" -t
 }
 ```
 
@@ -182,8 +181,8 @@ mysql -u root -p -e "source database/02_create_tables.sql"
 # ... continue in numerical order up to 09_test_cases.sql
 ```
 
-To open an interactive MySQL prompt in Docker:
-`docker exec -it campus-lab-mysql mysql -uroot -pLabRoot@2026 campus_lab_db`
+To open an interactive MySQL prompt in Docker (it asks for the password):
+`docker exec -it campus-lab-mysql mysql -uroot -p campus_lab_db`
 
 ## 8. Start the Application
 
@@ -258,8 +257,7 @@ python docs\report\build_report.py                # needs Microsoft Word for the
 Team, guide and university details are constants at the top of `docs/report/build_report.py`.
 The title-page QR code (`docs/report/assets/github_qr.png`) points to this repository.
 
-The password in `.env.example` is only for the local demonstration container, which listens on
-`127.0.0.1` only. Use your own password for any other MySQL server.
+The demonstration container listens on `127.0.0.1` only, so other computers cannot reach it.
 
 ## 12. Troubleshooting
 
